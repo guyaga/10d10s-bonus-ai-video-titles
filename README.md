@@ -1,11 +1,37 @@
 # ai-video-titles
 
-**Style hub (live):** https://ai-video-titles-guyaga.netlify.app
+**After-Effects-style titles, HUDs and motion graphics on top of AI video, built as code.**
 
-After-Effects-style titles, HUDs and motion graphics on top of AI-generated video (Seedance 2.5 recommended), built as
-code: frame-by-frame tracking, beat and voice sync, HyperFrames render, Gemini QA. 41 styles, each with a live
-preview on the hub, a style ID and a one-line prompt to paste into Claude Code.
+## What it makes
+Titles that ride a tracked subject, text behind the subject, HUDs, broadcast packs, Hebrew kinetic and tape titles,
+karaoke captions, product callouts, countdown CTAs and 61 more catalog styles, rendered to MP4 over your clip
+(Seedance 2.6 recommended): frame-by-frame tracking, beat and voice sync, HyperFrames render, Gemini Helium QA.
+Style hub (live): https://ai-video-titles-guyaga.netlify.app
 
+## What you need
+- Claude Code, Python 3.10+, ffmpeg, Node 18+.
+- Free to try: the bundled demo renders any style with no keys.
+- `GEMINI_API_KEY` (free tier is enough) to track objects in your own clips and for QA.
+- Optional: `ELEVENLABS_API_KEY` for music and new sound effects (paid ElevenLabs plan).
+- Optional, only to make a new clip: a video route. fal is the default (genmedia CLI or `FAL_KEY`). A 5 s Seedance 2.6
+  720p plate is about $2.55 on fal, or about $1.20 on Pika (`PIKA_API_KEY`). Higgsfield credits also work.
+  Every run shows the price first.
+- Optional: the Codex CLI, logged in, lets GPT-6.3 Astra draft scene code while Claude checks it.
+
+## Install
+
+Paste this into Claude Code:
+
+> Install the ai-video-titles skill from https://github.com/guyaga/10d10s-bonus-ai-video-titles by cloning it to
+> ~/.claude/skills/ai-video-titles (or git pull there if it exists), running pip install -r requirements.txt in that
+> folder, then run python scripts/doctor.py and tell me which pipeline steps are available to me. Finally render the
+> included demo with python scripts/run_style.py STOMP-ESCORT --demo --render and show me the result.
+
+## First requests to try
+- "Show me the titles catalog"
+- "Put style 43 (breaking news) over my clip, in Hebrew"
+- "Make a 5 s Seedance 2.6 plate of a runner at sunrise for KINETIC-HE titles, price first"
+- "Add karaoke captions to my talking video"
 
 ## The catalog (61 styles, a database)
 
@@ -20,15 +46,6 @@ python scripts/catalog.py make 43 my_clip.mp4 "your project"   # start a project
 ```
 `references/catalog.json` is the same data as the hub: https://ai-video-titles-guyaga.netlify.app
 
-## Install
-
-Paste this into Claude Code:
-
-> Install the ai-video-titles skill from https://github.com/guyaga/10d10s-bonus-ai-video-titles by cloning it to
-> ~/.claude/skills/ai-video-titles, running pip install -r requirements.txt in that folder, then run
-> python scripts/doctor.py and tell me which pipeline steps are available to me. Finally render the included demo with
-> cd examples/demo && python ../../scripts/run_style.py STOMP-ESCORT --spec spec.json --render and show me the result.
-
 Or by hand:
 ```bash
 git clone https://github.com/guyaga/10d10s-bonus-ai-video-titles ~/.claude/skills/ai-video-titles
@@ -42,14 +59,16 @@ Needs Python 3.10+, ffmpeg on PATH and Node 18+ (HyperFrames runs through npx, p
 | Key | Needed for |
 |---|---|
 | `GEMINI_API_KEY` | tracking objects in your own clips, AI voiceover, QA of a render |
-| `ELEVEN_API_KEY` (or `ELEVENLABS_API_KEY`) | music beds and new sound effects (a UI/impact sound library ships with the kit) |
+| `ELEVENLABS_API_KEY` (or the old `ELEVEN_API_KEY`) | music beds and new sound effects (a UI/impact sound library ships with the kit) |
+| fal (genmedia CLI or `FAL_KEY`), `PIKA_API_KEY`, Higgsfield CLI | only to generate a new plate (`scripts/gen_video.mjs`, see `references/routes.md`) |
 
 ## What this skill does and doesn't do
 
-Post only: a clip goes in, a titled video comes out. Each style has a **plate contract** in `references/plates.json`
+A clip goes in, a titled video comes out. Each style has a **plate contract** in `references/plates.json`
 (take, framing, free space for the titles, matte, what must be trackable, and Seedance lines that enforce it), shown on
-every hub card as "Shoot it like this". To generate the video and title it end to end, use **ai-ad-studio**, which
-plans the Seedance shoot backwards from that contract.
+every hub card as "Shoot it like this". No clip yet? `scripts/gen_video.mjs` makes one (Seedance 2.6 by default, or
+Seedance 2.5, Kling 4.5, Happy Wan) on fal, Pika or Higgsfield, price first. Model names and prices live in
+`references/models.json`.
 
 ## Try any style in 5 minutes (no keys, no footage)
 
@@ -97,7 +116,9 @@ python scripts/check_clip.py plan 43 "rolling news package for a city marathon, 
 ```
 Prints what the footage must contain for that style (one take or cuts, framing, free space for the titles, what must
 be trackable) and ready-to-paste lines for a Seedance / Kling / Veo prompt or a shot list, plus the objects to track
-afterwards. To generate the footage and title it end to end, use the **ai-ad-studio** skill.
+afterwards. Then make the plate:
+`node scripts/gen_video.mjs --model seedance-2.6 --prompt-file plate.txt --duration 5 --ratio 16:9 --out clips/plate.mp4`
+(prints the price; add `--yes` to run it).
 
 ## Use it on your own footage
 

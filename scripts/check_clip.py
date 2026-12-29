@@ -27,6 +27,10 @@ import subprocess
 import sys
 import time
 from pathlib import Path
+import sys as _sys
+from pathlib import Path as _P
+_sys.path.insert(0, str(_P(__file__).resolve().parent))
+from models import model as _model  # noqa: E402
 
 if hasattr(sys.stdout, "reconfigure"):
     sys.stdout.reconfigure(encoding="utf-8", errors="replace")
@@ -87,7 +91,7 @@ def gemini_check(clip, style, contract, context):
 the footage must suit it. Style requirements: {json.dumps(contract, ensure_ascii=False)}. Project context: {context or 'n/a'}.
 Return JSON only: {{"text_or_logos_visible": bool, "subject_ok": bool, "framing_ok": bool, "camera_ok": bool,
 "single_unbroken_take": bool, "issues": [short strings with MM:SS], "fix": "one or two lines: how to reshoot/re-prompt or trim"}}"""
-    r = client.models.generate_content(model="gemini-3.7-flash", contents=[f, ask],
+    r = client.models.generate_content(model=_model("vision"), contents=[f, ask],
                                        config=types.GenerateContentConfig(response_mime_type="application/json"))
     try:
         client.files.delete(name=f.name)

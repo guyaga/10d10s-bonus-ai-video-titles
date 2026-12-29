@@ -125,14 +125,14 @@ def eleven_sfx(name, prompt, seconds):
     bundled = paths.SKILL / "assets" / "sfx" / f"{name}.mp3"   # the kit ships its UI/impact library: no API call needed
     if bundled.exists():
         return bundled
-    if not os.environ.get("ELEVEN_API_KEY") and os.environ.get("ELEVENLABS_API_KEY"):
-        os.environ["ELEVEN_API_KEY"] = os.environ["ELEVENLABS_API_KEY"]
-    if not os.environ.get("ELEVEN_API_KEY"):
-        raise SystemExit(f"sfx '{name}' is not cached or bundled and ELEVEN_API_KEY is not set")
-    body = json.dumps({"text": prompt, "duration_seconds": seconds, "prompt_influence": 0.6}).encode()
+    key = os.environ.get("ELEVENLABS_API_KEY") or os.environ.get("ELEVEN_API_KEY")
+    if not key:
+        raise SystemExit(f"sfx '{name}' is not cached or bundled and ELEVENLABS_API_KEY is not set")
+    from models import model
+    body = json.dumps({"text": prompt, "duration_seconds": seconds, "prompt_influence": 0.6, "model_id": model("sfx")}).encode()
     for attempt in range(4):
         req = urllib.request.Request("https://api.elevenlabs.io/v1/sound-generation", data=body, method="POST",
-                                     headers={"xi-api-key": os.environ["ELEVEN_API_KEY"], "Content-Type": "application/json"})
+                                     headers={"xi-api-key": key, "Content-Type": "application/json"})
         try:
             out.write_bytes(urllib.request.urlopen(req, timeout=120).read())
             return out
@@ -203,7 +203,7 @@ def build(shot, project, clip, track, css, hud, js, sfx, plate_vol=0.6, extra=No
     if not (project / "hyperframes.json").exists():
         # init refuses a non-empty dir: init first, copy assets after
         subprocess.run(["npx", "-y", paths.HF, "init", str(project), "--non-interactive",
-                        "--example=blank", "--skill=general-video"], check=True, shell=True,
+                        "--example=blank", "--skill=hyperframes"], check=True, shell=True,
                        stdout=subprocess.DEVNULL)
     assets = project / "assets"
     assets.mkdir(exist_ok=True)

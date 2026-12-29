@@ -38,11 +38,13 @@ def build(spec, base, style="DECODE-TYPE"):
         chars = "".join(f'<span class="iso">{"".join(cell(c) for c in p)}</span>' if num else cell(p) for p, num in parts)
         pos = (f'data-follow="{e(ln["follow"])}" data-anchor="{ln.get("anchor", "c")}" data-dx="{ln.get("dx", 0)}" data-dy="{ln.get("dy", 0)}"'
                if ln.get("follow") else f'style="left:{ln.get("x", 960)}px;top:{ln.get("y", 540)}px"')
-        h.append(f'<div class="ln" id="l{i}" {pos}><div class="in{" panel" if ln.get("panel") else ""}" style="transform:translate({tx},-50%);'
+        # a line with no Hebrew letters (a Latin name inside a Hebrew spec) runs left-to-right and scrambles in A-Z/0-9
+        ltr_line = tp["rtl"] and not _re.search("[֐-׿]", ln["text"])
+        h.append(f'<div class="ln" id="l{i}" {pos}><div class="in{" panel" if ln.get("panel") else ""}" style="{"direction:ltr;" if ltr_line else ""}transform:translate({tx},-50%);'
                  f'font-family:&quot;{fam}&quot;;font-weight:{w};font-size:{size}px;color:{ln.get("color", col["text"])}">{chars}'
                  f'<span class="cur" style="width:{max(6, round(size * .5))}px;height:{round(size * .9)}px"></span></div></div>')
         L.append({"i": i, "t": ln["t"], "until": ln.get("until"), "dur": ln.get("dur", .9 + .045 * len(ln["text"])), "n": len(ln["text"]),
-                  "sp": [k for k, ch in enumerate(ln["text"]) if ch == " "]})
+                  "sp": [k for k, ch in enumerate(ln["text"]) if ch == " "], "set": EN_SET if (not tp["rtl"] or ltr_line) else HE_SET})
     css = tp["css"] + f"""
 .ln{{position:absolute;left:0;top:0;width:0;height:0}}
 .in{{position:absolute;left:0;top:0;white-space:nowrap;direction:{tp['dir']};line-height:1.15;display:flex;align-items:center}}
@@ -69,7 +71,7 @@ window.onPlace = (t) => {
       let s = "", cls = "";
       if (fin.trim() === "") s = " ";
       else if (u >= lock) s = fin;
-      else if (u >= appear) { s = SET[Math.floor(hash1(SEED * 131 + l.i * 977 + k * 31 + fr) * SET.length)]; cls = "s"; }
+      else if (u >= appear) { s = l.set[Math.floor(hash1(SEED * 131 + l.i * 977 + k * 31 + fr) * l.set.length)]; cls = "s"; }
       if (b.textContent !== s) b.textContent = s;
       if (b.className !== cls) b.className = cls;
       c.style.opacity = u >= appear ? 1 : 0;

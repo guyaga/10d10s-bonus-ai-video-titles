@@ -1,6 +1,6 @@
 ---
 name: ai-video-titles
-description: After-Effects-style titles, HUD and motion graphics ON TOP of AI-generated video (Seedance 2.5 recommended) - stomp/social titles that ride a tracked subject, text behind the subject, Iron-Man-style HUDs, broadcast stat counters, Hebrew kinetic and tape titles, karaoke captions, flash-sale countdown CTAs, and fully bespoke crafted worlds (thermal camera, jeweller's loupe, architect's drawing, magazine spread, kitchen ticket). Frame-by-frame tracking (Gemini + optical flow), beat/voice sync, SFX + music + AI voice, HyperFrames render, Gemini QA. Ships with a 61-style catalog as a database (references/catalog.json + scripts/catalog.py + the hosted hub): famous AE looks (viral captions, decode, glitch, neon, keynote, split-flap, write-on, broadcast, film title cards, particle text, flip montage, text on path) and industry staples (lower thirds, breaking news, product callouts, charts, KPI counters, app pop-ups, chat bubbles, subscribe CTA, end screen, podcast tags, chapters, testimonial quotes, doc stamps, Swiss grid, SaaS glass, before/after, logo reveal, lyric video, timeline, listing specs), each with a number, samples, a copy-paste prompt and a plate contract. Starts by asking 'Do you want to see the catalog?'. Post only: a clip goes in; to generate the video too, use ai-ad-studio. Use when the user wants titles, callouts, HUD, lower-thirds, captions, kinetic typography, motion graphics or "AE-style" text over an AI video / Seedance clip, a shoppable or product-callout video, a Hebrew social ad with big titles, or asks which title style to use.
+description: "After-Effects-style titles, HUD and motion graphics ON TOP of AI-generated video (Seedance 2.6 recommended) - stomp/social titles that ride a tracked subject, text behind the subject, Iron-Man-style HUDs, broadcast stat counters, Hebrew kinetic and tape titles, karaoke captions, flash-sale countdown CTAs, and fully bespoke crafted worlds (thermal camera, jeweller's loupe, architect's drawing, magazine spread, kitchen ticket). Frame-by-frame tracking (Gemini Helium + optical flow), beat/voice sync, SFX + music + AI voice, HyperFrames render, Gemini QA. Ships with a 61-style catalog as a database (references/catalog.json + scripts/catalog.py + the hosted hub): famous AE looks (viral captions, decode, glitch, neon, keynote, split-flap, write-on, broadcast, film title cards, particle text, flip montage, text on path) and industry staples (lower thirds, breaking news, product callouts, charts, KPI counters, app pop-ups, chat bubbles, subscribe CTA, end screen, podcast tags, chapters, testimonial quotes, doc stamps, Swiss grid, SaaS glass, before/after, logo reveal, lyric video, timeline, listing specs), each with a number, samples, a copy-paste prompt and a plate contract. Starts by asking 'Do you want to see the catalog?'. A clip goes in; a new clean plate can be made with the bundled gen_video.mjs (Seedance 2.6 / 2.5, Kling 4.5 or Happy Wan on fal, Pika or Higgsfield, price first). Optional Codex route: GPT-6.3 Astra drafts scene code, Claude checks the frames. Use when the user wants titles, callouts, HUD, lower-thirds, captions, kinetic typography, motion graphics or \"AE-style\" text over an AI video / Seedance clip, a shoppable or product-callout video, a Hebrew social ad with big titles, or asks which title style to use."
 ---
 
 # AI Video Titles
@@ -22,14 +22,17 @@ kit          $SKILL/scripts/                  run_style (41 parametrised styles)
                                               run_style.py <ID> --demo [--render]: any style on the bundled footage
 examples     $SKILL/examples/                 one spec per run_style style + 3 adkit/bespoke specs + demo/ (8 s, no keys needed)
 recipes      $SKILL/references/recipes/       the original hand-built compositions (reference source for bespoke work)
-doctor       python $SKILL/scripts/doctor.py  checks deps/keys/sibling skills, prints which steps are available
+doctor       python $SKILL/scripts/doctor.py  checks deps/keys/routes/Codex, prints which steps are available
+plates       node $SKILL/scripts/gen_video.mjs   a new clean plate, price first (--doctor, --prices); routes in references/routes.md
+models       $SKILL/references/models.json   every model name, endpoint and price the scripts use (one shared file)
 ```
 
 Everything runs from a **project folder** (cwd, or `--root DIR`, or env `TITLES_ROOT`). Layout is in `scripts/paths.py`:
 `clips/ tracks/ mattes/ specs/ shared/sfx/ voice/ videos/ renders/`.
 
-Keys: `GEMINI_API_KEY` (tracking, TTS, QA), `ELEVEN_API_KEY` (music + new SFX; a sound library ships with the kit).
-No video-generation key: generation belongs to ai-ad-studio. Tools: Python 3.10+ (`pip install -r requirements.txt`), ffmpeg, Node 18+ (npx hyperframes).
+Keys: `GEMINI_API_KEY` (tracking and QA with Gemini Helium, TTS), `ELEVENLABS_API_KEY` (music + new SFX; a sound
+library ships with the kit; the old name `ELEVEN_API_KEY` still works). A video route only if you make new plates:
+fal (genmedia CLI or `FAL_KEY`), `PIKA_API_KEY` or the Higgsfield CLI. Tools: Python 3.10+ (`pip install -r requirements.txt`), ffmpeg, Node 18+ (npx hyperframes).
 First run on a new machine: `python $SKILL/scripts/doctor.py`, then `python $SKILL/scripts/selftest.py` (every style
 builds on the bundled footage; see TESTING.md). To show the user any style in minutes with no keys and no footage:
 `python $SKILL/scripts/run_style.py <ID> --demo --render`. The examples/<style>/ specs reference the plates the hub
@@ -39,11 +42,13 @@ samples were made on; those plates are not shipped. The user's own footage goes 
 
 ## Boundaries
 
-- **Post only.** A clip goes in, a titled video comes out. This skill owns the style knowledge (the catalog, the
-  builders, and each style's plate contract in `references/plates.json`). It does not generate video.
-- **To generate video and title it end to end, use ai-ad-studio.** It picks the style, reads `references/plates.json`
-  to plan the shoot backwards from it (take, framing, free space, matte, tracking, Seedance lines), generates through
-  seedance-2-prompt-engineer + seedance-make-video, gates the plate, then calls this skill for the titles.
+- **A clip goes in, a titled video comes out.** This skill owns the style knowledge (the catalog, the builders, and
+  each style's plate contract in `references/plates.json`).
+- **No clip yet?** Plan it from the contract (`check_clip.py plan <n|ID> "context"` gives the Seedance lines), then make
+  it with `node $SKILL/scripts/gen_video.mjs --model seedance-2.6 --prompt-file plate.txt --duration 5 --ratio 9:16
+  --out clips/plate.mp4` (add `--image start.png` for a first frame). It prints the price per route and stops; tell
+  the user, then rerun with `--yes`. Draft cheap first (`--model seedance-2.6-flash` or `--res 480p` on seedance-2.5),
+  then `check_clip.py check` it. Models and routes: `references/routes.md`. The ai-ad-studio skill does this end to end.
 - A plate that breaks its style's contract (a cut in a one-take style, no room for the titles, text in frame) is sent
   back for regeneration, not fixed in post.
 
@@ -244,6 +249,12 @@ Fix every issue, re-render, repeat until `ship`. Then watch it yourself at phone
 - npm ETARGET on a new HyperFrames version -> keep the pin `hyperframes@0.8.84` (paths.HF).
 - Windows consoles choke on Hebrew/check symbols -> `PYTHONIOENCODING=utf-8` (run_ad reconfigures stdout).
 - Generated takes sometimes cut mid-shot: regenerate the plate before designing, tracking cannot bridge a cut.
+
+## Codex route (optional)
+If `codex --version` works and `codex login status` says logged in, offer GPT-6.3 Astra as a second coder for a
+bespoke scene's HTML/GSAP (`codex exec -m gpt-6.3-astra -s workspace-write -C <project> - < task.txt`, one scene per
+call). Claude stays the director: it writes the task with the style recipe and the spec, then renders frames and runs
+`qa.py` before accepting. Without Codex, Claude writes the code. Details: `references/codex-route.md`.
 
 ## Deliver
 Send the render (and `renders/preview/*_preview.mp4` under 29 MB for chat apps). For a batch, a contact sheet or a

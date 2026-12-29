@@ -8,7 +8,7 @@ objects.json:
    "context": "optional one-line description of the shot"}
 
 Pipeline
-  1. Sample keyframes at --kfps (default 8/s). Gemini (gemini-3.7-flash) returns a box for every
+  1. Sample keyframes at --kfps (default 8/s). Gemini (Gemini Helium, from references/models.json) returns a box for every
      named object on every keyframe (box_2d = [ymin, xmin, ymax, xmax] on a 0-1000 grid, or
      visible=false). Batched 8 frames per request, structured JSON output.
   2. Between two keyframes, each box is carried frame by frame with pyramidal Lucas-Kanade
@@ -29,8 +29,12 @@ import numpy as np
 from google import genai
 from google.genai import types
 from scipy.signal import savgol_filter
+import sys as _sys
+from pathlib import Path as _P
+_sys.path.insert(0, str(_P(__file__).resolve().parent))
+from models import model as _model  # noqa: E402
 
-MODEL = "gemini-3.7-flash"
+MODEL = _model("tracking")
 BATCH = 8
 
 

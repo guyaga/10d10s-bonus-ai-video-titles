@@ -7,6 +7,10 @@ import time
 
 from google import genai
 from google.genai import types
+import sys as _sys
+from pathlib import Path as _P
+_sys.path.insert(0, str(_P(__file__).resolve().parent))
+from models import model as _model  # noqa: E402
 
 c = genai.Client(api_key=os.environ["GEMINI_API_KEY"])
 f = c.files.upload(file=sys.argv[1], config={"mime_type": "video/mp4"})
@@ -26,7 +30,7 @@ Return JSON:
   "narration": [{{"start": seconds, "text": "...", "delivery": "short style note"}}],
   "voice": "one-line description of the ideal voice",
   "lockup": {{"brand": "...", "line": "..."}}}}"""
-r = c.models.generate_content(model="gemini-3.7-flash", contents=[f, prompt],
+r = c.models.generate_content(model=_model("vision"), contents=[f, prompt],
                               config=types.GenerateContentConfig(response_mime_type="application/json", temperature=0.7))
 print(r.text)
 c.files.delete(name=f.name)

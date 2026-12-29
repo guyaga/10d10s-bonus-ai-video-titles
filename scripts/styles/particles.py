@@ -56,7 +56,7 @@ function sample() {
 function draw(t) {
   cx.clearRect(0, 0, 1920, 1080);
   if (!P) {
-    if (!W.every(w => document.fonts.check(`${w.wt} ${w.size}px "${w.fam}"`))) return;
+    if (!W.every(w => document.fonts.check(`${w.wt} ${w.size}px "${w.fam}"`, w.text))) return;  // pass the text: a Hebrew-only word never loads the Latin subset
     P = sample();
   }
   W.forEach((w, wi) => {
