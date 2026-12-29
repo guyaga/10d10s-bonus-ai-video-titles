@@ -15,7 +15,7 @@ from pathlib import Path
 import shotkit
 
 R = Path(__file__).resolve().parent.parent
-LOGO = Path("D:/Ono video/right at home storyboard/campus/OnoAcademic.svg.png")
+LOGO = Path("assets/logo.png")  # your own logo file
 
 TICKS = '<div class="tick tk1"></div><div class="tick tk2"></div><div class="tick tk3"></div><div class="tick tk4"></div>'
 BRK = '<div class="brk"><i></i><i></i><i></i><i></i></div>'
