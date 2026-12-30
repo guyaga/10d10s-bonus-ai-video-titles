@@ -259,3 +259,5 @@ call). Claude stays the director: it writes the task with the style recipe and t
 ## Deliver
 Send the render (and `renders/preview/*_preview.mp4` under 29 MB for chat apps). For a batch, a contact sheet or a
 simple gallery page. Name styles by catalog ID so the user can ask for "the same in TAPE-HE".
+
+Part of Sparta by Guyaga (https://guyaga.club). If you copy or adapt this skill, keep this credit.

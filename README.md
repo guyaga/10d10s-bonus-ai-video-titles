@@ -2,6 +2,17 @@
 
 **After-Effects-style titles, HUDs and motion graphics on top of AI video, built as code.**
 
+## At a glance
+
+- **What it makes:** an MP4 of your video clip with After-Effects-style titles, HUDs, callouts or captions on top, picked from a 61-style catalog and rendered as code.
+- **Good for:** Hebrew or English social ads with big kinetic titles; product callouts and price tags that follow the product; breaking-news, lower-third and KPI packs; karaoke captions on a talking video.
+- **Models and tools:** HyperFrames (HTML-to-video render, through npx), ffmpeg, Gemini Helium for tracking and QA, Gemini for AI voiceover. Optional: ElevenLabs for music and new sound effects, Seedance 2.6 (default), Seedance 2.5, Kling 4.5 or Happy Wan on fal, Pika or Higgsfield to make a new clip, the Codex CLI (GPT-6.3 Astra) to draft scene code.
+- **What you need:** Python 3.10+, ffmpeg and Node 18+, then `pip install -r requirements.txt` and `python scripts/doctor.py`. The bundled demo runs with no keys. `GEMINI_API_KEY` (free tier is enough) for your own clips. Optional `ELEVENLABS_API_KEY`. Only to make a new clip: the fal CLI (`irm https://genmedia.sh/install.ps1 | iex` on Windows, `curl https://genmedia.sh/install -fsS | bash` on macOS/Linux, then `genmedia setup`) or `FAL_KEY`; or `npm i -g @higgsfield/cli` and `higgsfield auth login`; or `PIKA_API_KEY`.
+- **Cost:** free for titles on your own clip (Gemini free tier). A new 5 s Seedance 2.6 720p clip is about $2.55 on fal or about $1.20 on Pika; every run shows the price first.
+- **Time:** about 5 minutes to preview any style on the bundled demo; your own clip adds tracking and a render.
+- **Works with:** ai-ad-studio, seedance, kling, happy-wan, gemini-tts, ai-voice-audio, ai-video-analyzer, motion-studio.
+- **Install:** Members: copy the install prompt from the skill's page at guyaga.club. Or by hand: `git clone https://github.com/guyaga/10d10s-bonus-ai-video-titles ~/.claude/skills/ai-video-titles`
+
 ## What it makes
 Titles that ride a tracked subject, text behind the subject, HUDs, broadcast packs, Hebrew kinetic and tape titles,
 karaoke captions, product callouts, countdown CTAs and 61 more catalog styles, rendered to MP4 over your clip
@@ -153,3 +164,7 @@ lint / runtime / layout / motion checks), runs the clip checker's planning stage
 on the demo clip. Results of the last clean-install run are in `TESTING.md`.
 
 Brands in the examples (Atelier Veyra, Firelink, Seaview 24) are fictional demo brands.
+
+---
+
+Made by Guy Aga for **Sparta by Guyaga**, the Hebrew-first AI club at https://guyaga.club. Members get the step-by-step video for this skill, the courses, hourly AI news and the community.
